@@ -13,6 +13,7 @@ dependencies = [
     "sqlmodel",
     "fire",
     "fastapi",
+    "uvicorn",
     "appbasics @ git+https://github.com/tkono17/appbasics"
 ]
 

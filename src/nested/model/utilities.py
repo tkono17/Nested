@@ -20,7 +20,8 @@ class Date:
 class Time:
     text: str
 
-    def decode(self) -> tuple[int, int]:
+    def decode(self) -> tuple[int, int, int] | None:
+        y = None
         mg = re.search(r'([\d]{2}):([\d]{2}):([\d]{2})', self.text)
         if mg is not None:
             y = mg.groups()
@@ -33,9 +34,9 @@ class Time:
 class DateTime:
     text: str
 
-    def decode(self) -> tuple[Date, Time]:
+    def decode(self) -> tuple[Date, Time] | None:
         y = None
-        mg = re.search('([\d-]+)T([\d:]+)')
+        mg = re.search('([\d-]+)T([\d:]+)', self.text)
         if mg is not None:
             d, t = mg.groups()
             y = (Date(d), Time(t))
