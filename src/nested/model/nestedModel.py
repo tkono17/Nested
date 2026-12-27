@@ -5,7 +5,7 @@ class Activity:
     author: str = field(index=True)
     type: int = field(index=True)
     comment: str | None = field(default=None, index=True)
-    duration: str | None = field(default=None)
+    timeSpent: str | None = field(default=None)
     createTime: str|None = field(default=None)
     updateTime: str|None = field(default=None)
 
@@ -16,6 +16,8 @@ class Task:
     type: int
     createTime: str|None = field(default=None)
     dueDate: str|None = field(default=None)
+    timeEstimated: str | None = field(default=None)
+    timeSpent: str | None = field(default=None)
     updateTime: str|None = field(default=None)
     startTime: str|None = field(default=None)
     endTime: str|None = field(default=None)
