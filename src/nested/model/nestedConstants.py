@@ -1,4 +1,4 @@
-from enum import StrEnum IntEnum
+from enum import IntEnum
 
 class TaskType(IntEnum):
     DESIGN = 1

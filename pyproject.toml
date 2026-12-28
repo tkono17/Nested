@@ -18,8 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-#nested-cli = "nested.cli.main:main"
-nested-db = "nested.cli.nestedDb:main"
+nested-cli = "nested.cli.nested_cli:main"
 
 [build-system]
 requires = [ "hatchling" ]

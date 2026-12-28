@@ -12,34 +12,33 @@ class Scheduled:
     startTime: str|None = field(default=None)
     endTime: str|None = field(default=None)
 
-@dataclass
-class Activity(Record, kw_only=True):
-    author: str = field(index=True)
-    type: int = field(index=True)
-    comment: str | None = field(default=None, index=True)
+@dataclass(kw_only=True)
+class Activity(Record):
+    author: str 
+    type: int
+    comment: str | None = field(default=None)
     timeSpent: str | None = field(default=None)
 
-@dataclass
-class Task(Redord, Scheduled, kw_only=True):
+@dataclass(kw_only=True)
+class Task(Record, Scheduled):
     title: str
     author: str
     type: int
     status: int
     activities: list[Activity] = field(default_factory=list)
     timeSpent: str | None = field(default=None)
-    parentTask: Task|None = field(default=None)
     subTasks: list['Task'] = field(default_factory=list)
 
-@dataclass
-class Project(Record, Scheduled, kw_only=True):
+@dataclass(kw_only=True)
+class Project(Record, Scheduled):
     title: str
     author: str
     description: str = field(default='')
     status: int
     tasks: list[Task] = field(default_factory=list)
 
-@dataclass
-class Area:
+@dataclass(kw_only=True)
+class Area(Record):
     name: str
     author: str
     domain: int

@@ -23,6 +23,7 @@ class AreaProjectLinkRepository(apb.LinkTableRepository):
         def modifier(statement):
             statement = statement.where(self.TDb.area_id == parent_id)
             return statement
+        return self.get(modifier)
 
 class ProjectTaskLinkRepository(apb.LinkTableRepository):
     def __init__(self):
@@ -40,6 +41,7 @@ class ProjectTaskLinkRepository(apb.LinkTableRepository):
         def modifier(statement):
             statement = statement.where(self.TDb.project_id == parent_id)
             return statement
+        return self.get(modifier)
 
 class TaskActivityLinkRepository(apb.LinkTableRepository):
     def __init__(self):
@@ -57,6 +59,7 @@ class TaskActivityLinkRepository(apb.LinkTableRepository):
         def modifier(statement):
             statement = statement.where(self.TDb.task_id == parent_id)
             return statement
+        return self.get(modifier)
 
 class TaskTaskLinkRepository(apb.LinkTableRepository):
     def __init__(self):
@@ -72,5 +75,6 @@ class TaskTaskLinkRepository(apb.LinkTableRepository):
 
     def getLinks(self, parent_id: int):
         def modifier(statement):
-            statement = statement.where(self.TDb.task_id == parent_id)
+            statement = statement.where(self.TDb.parent_task_id == parent_id)
             return statement
+        return self.get(modifier)
