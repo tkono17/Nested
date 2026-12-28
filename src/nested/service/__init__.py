@@ -3,6 +3,12 @@ from .repositories import (
     ProjectRepository,
     TaskTypeRepository,
     TaskRepository,
-    CommentRepository,
+    ActivityRepository,
+)
+from .linkRepositories import (
+    AreaProjectLinkRepository,
+    ProjectTaskLinkRepository,
+    TaskActivityLinkRepository,
+    TaskTaskLinkRepository,
 )
 from .dataService import NestedDbService

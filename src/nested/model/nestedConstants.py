@@ -13,9 +13,9 @@ class TaskType(IntEnum):
     TEACHING = 10
     MANAGEMENT = 11
 
-class TaskStatus(IntEnum):
+class Status(IntEnum):
     READY = 1
-    STARTED = 2
+    ACTIVE = 2
     DONE = 3
     STOPPED = 4
 

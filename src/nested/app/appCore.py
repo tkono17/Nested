@@ -7,14 +7,22 @@ from sqlmodel import create_engine
 from sqlalchemy import Select
 
 from ..service import (
-    AreaRepository, ProjectRepository, TaskTypeRepository, TaskRepository, CommentRepository,
+    AreaRepository, ProjectRepository, TaskTypeRepository, TaskRepository, ActivityRepository,
     NestedDbService
 )
 
 log = logging.getLogger(__name__)
 
-T = TypeVar('T')
-TPublic = TypeVar('TPublic')
+#-------------------------------------------------------------------------------
+# AppController methods
+# - createArea obj
+# - createProject obj area
+# - createTask obj project
+# - createSubTask obj task
+# - createActivity obj task
+# - get tableName parentObj activeOnly
+# - update tableName obj
+# - delete tableName obj
 
 class AppCore:
     def __init__(self):
@@ -22,13 +30,13 @@ class AppCore:
         self.projects = []
         self.taskTypes = []
         self.tasks = []
-        self.comments = []
+        self.Activities = []
 
         self.currentArea = None
         self.currentProject = None
         self.currentTaskType = None
         self.currentTask = None
-        self.currentComment = None
+        self.currentActivity = None
         #
         self.init()
 
@@ -38,7 +46,10 @@ class AppCore:
             'Project': ProjectRepository(),
             'TaskType': TaskTypeRepository(),
             'Task': TaskRepository(),
-            'Comment': CommentRepository(),
+            'Activity': ActivityRepository(),
+        }
+        self.linkRepositories = {
+            'AreaProject': AreaProjectLinkRepository()
         }
         engine = None
         dotenv.load_dotenv()
@@ -68,8 +79,8 @@ class AppCore:
                 self.taskTypes = v
             case 'Task':
                 self.tasks = v
-            case 'Comment':
-                self.comments = v
+            case 'Activity':
+                self.activities = v
         return v
 
     def update(self, tableName: str, id: int, keyValues: dict[str, Any]) -> Any | None:
@@ -92,9 +103,9 @@ class AppCore:
                 case 'Task':
                     self.currentTask = None
                     self.tasks = [ x for x in self.tasks if x.id != id]
-                case 'Comment':
-                    self.currentComment = None
-                    self.comments = [ x for x in self.comments if x.id != id]
+                case 'Activity':
+                    self.currentActivity = None
+                    self.activities = [ x for x in self.Activitys if x.id != id]
         return x
 
     def selectArea(self, id: int):
@@ -125,9 +136,9 @@ class AppCore:
             return self.currentTask
         return None
 
-    def selectComment(self, id: int):
-        v = [ x for x in self.comments if x.id == id]
+    def selectActivity(self, id: int):
+        v = [ x for x in self.Activitys if x.id == id]
         if len(v) == 1:
-            self.currentComment = v[0]
-            return self.currentComment
+            self.currentActivity = v[0]
+            return self.currentActivity
         return None

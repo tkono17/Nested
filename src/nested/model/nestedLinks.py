@@ -24,6 +24,3 @@ class TaskActivityLink(SQLModel, table=True):
     task_id: int = Field(primary_key=True, index=True)
     activity_id: int = Field(primary_key=True, index=True)
     position: int | None = Field(index=True, default=None)
-
-class PositionUpdate:
-    position: int

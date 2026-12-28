@@ -5,12 +5,11 @@ import appbasics as apb
 from ..model import (
     Area, AreaPublic, AreaCreate, AreaUpdate,
     Project, ProjectPublic, ProjectCreate, ProjectUpdate,
-    TaskType, TaskTypePublic, TaskTypeCreate, TaskTypeUpdate,
     Task, TaskPublic, TaskCreate, TaskUpdate,
-    Comment, CommentPublic, CommentCreate, CommentUpdate,
+    Activity, ActivityPublic, ActivityCreate, ActivityUpdate,
 )
 
-class AreaRepository(apb.TableAccess):
+class AreaRepository(apb.TableRepository):
     def __init__(self):
         super().__init__(Area, AreaPublic, AreaCreate, AreaUpdate)
 
@@ -20,7 +19,7 @@ class AreaRepository(apb.TableAccess):
         return self.get(engine, modifier)
     pass
 
-class ProjectRepository(apb.TableAccess):
+class ProjectRepository(apb.TableRepository):
     def __init__(self):
         super().__init__(Project, ProjectPublic, ProjectCreate, ProjectUpdate)
 
@@ -30,7 +29,7 @@ class ProjectRepository(apb.TableAccess):
         return self.get(engine, modifier)
     pass
 
-class TaskTypeRepository(apb.TableAccess):
+class TaskTypeRepository(apb.TableRepository):
     def __init__(self):
         super().__init__(TaskType, TaskTypePublic, TaskTypeCreate, TaskTypeUpdate)
 
@@ -40,7 +39,7 @@ class TaskTypeRepository(apb.TableAccess):
         return self.get(engine, modifier)
     pass
 
-class TaskRepository(apb.TableAccess):
+class TaskRepository(apb.TableRepository):
     def __init__(self):
         super().__init__(Task, TaskPublic, TaskCreate, TaskUpdate)
 
@@ -55,9 +54,9 @@ class TaskRepository(apb.TableAccess):
         return self.get(engine, modifier)
     pass
 
-class CommentRepository(apb.TableAccess):
+class ActivityRepository(apb.TableRepository):
     def __init__(self):
-        super().__init__(Comment, CommentPublic, CommentCreate, CommentUpdate)
+        super().__init__(Activity, ActivityPublic, ActivityCreate, ActivityUpdate)
 
     def getByTaskId(self, taskId: int, engine: Engine):
         def modifier(statement):

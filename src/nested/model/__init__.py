@@ -6,14 +6,12 @@ from .nestedModel import (
 )
 from .nestedConstants import (
     TaskType,
-    TaskStatus,
+    Status,
 )
-
 from .nestedLinks import (
     DomainAreaLink,
     AreaProjectLink,
     ProjectTaskLink,
     TaskActivityLink,
     TaskTaskLink,
-    PositionUpdate,
 )
