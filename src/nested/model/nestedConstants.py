@@ -11,7 +11,8 @@ class TaskType(IntEnum):
     REVIEW = 8
     PRESENTATION = 9
     TEACHING = 10
-    MANAGEMENT = 11
+    PREPARATION = 11
+    MANAGEMENT = 12
 
 class Status(IntEnum):
     READY = 1

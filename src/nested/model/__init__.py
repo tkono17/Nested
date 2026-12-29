@@ -1,3 +1,8 @@
+from .nestedConstants import (
+    TaskType,
+    Status,
+    Domain,
+)
 from .db.Area import (
     Area, AreaPublic, AreaCreate, AreaUpdate
 )
@@ -9,10 +14,6 @@ from .db.Task import (
 )
 from .db.Activity import (
     Activity, ActivityPublic, ActivityCreate, ActivityUpdate
-)
-from .nestedConstants import (
-    TaskType,
-    Status,
 )
 from .db.nestedLinks import (
     DomainAreaLink,

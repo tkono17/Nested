@@ -3,9 +3,14 @@ import sys
 import dotenv
 import logging
 import typer
+import typing
+import json
+import tempfile
+from dataclasses import asdict
 from sqlmodel import SQLModel
 from ..service import NestedDbService
 import appbasics as apb
+import nested
 
 log = logging.getLogger(__name__)
 app = typer.Typer()
@@ -33,6 +38,18 @@ def decodeFields(fieldValues: list[str]|None):
                 fields[key] = value
     return fields
 
+@app.command('showConstants')
+def showConstants():
+    log.info('IntEnum TaskType')
+    for x in nested.model.TaskType:
+        print(f'  {x.name:30s} ... {x.value}')
+    log.info('IntEnum Status')
+    for x in nested.model.Status:
+        print(f'  {x.name:10s} ... {x.value}')
+    log.info(f'IntEnum nested.model.Domain')
+    for x in nested.model.Domain:
+        print(f'  {x.name:10s} ... {x.value}')
+
 @app.command('create')
 def create(tableName: str, parent_id: int|None=None, 
            fieldValues: list[str]|None=None):
@@ -40,7 +57,42 @@ def create(tableName: str, parent_id: int|None=None,
         log.error(f'  Table {tableName} does not exist in the database')
     fields = decodeFields(fieldValues)
     table = dbService.getTable(tableName)
-    dbService.create(tableName, table.TCreate(**fields), parent_id)
+    inspection = apb.getTypeInspection(table.TCreate)
+    opt_fields = inspection.requiredFieldNames()
+    req_fields = inspection.optionalFieldNames()
+    for fn in fields.keys():
+        req_fields.remove(fn)
+        opt_fields.remove(fn)
+    valid = True
+    log.info(f'  req fields: {req_fields}, optional {opt_fields}')
+    if len(req_fields)>0:
+        log.warning(f'  Not all required fields are given. Fields not given are {req_fields}')
+        valid = False
+        for rfn in req_fields:
+            bmfield = table.TCreate.model_fields.get(rfn)
+            #log.info(f'  bmfield = {dir(bmfield)}')
+            ftype = str
+            if bmfield.annotation in (str, int, float, complex, bool):
+                ftype = bmfield.annotation
+            else:
+                ftype = typing.get_args(bmfield.annoation)
+                if ftype == ():
+                    ftype = bmfield.annotation
+            value = ftype()
+            fields[rfn] = value
+            log.info(f'  set {rfn} as {value}, {ftype}')
+    obj = table.TCreate(**fields)
+    if not valid:
+        log.info(f'  Create temporary file')
+        tfile = open(f'create.json', mode='w', encoding='utf-8')# tempfile.TemporaryFile(mode='w', dir='.', suffix='.json')
+        json.dump(obj.model_dump(), tfile, indent=2)
+        tfile.close()
+        log.info(f'  created temporary file {tfile.name}')
+        os.system(f'notepad.exe {tfile.name}')
+        with open(tfile.name, 'r', encoding='utf-8') as fin:
+            data = json.load(fin)
+            obj = table.TCreate(**data)
+    dbService.create(tableName, obj, parent_id)
 
 @app.command('update')
 def update(tableName: str, id: int, fieldValues: list[str]|None=None):
