@@ -40,25 +40,26 @@ class NestedDbService(RdbAccess):
         self.links['taskactivitylink'] = TaskActivityLinkRepository()
         self.links['tasktasklink'] = TaskTaskLinkRepository()
 
-    def create(self, tableName: str, obj: Any, parent: Any=None) -> Any:
+    def create(self, tableName: str, obj: Any, 
+               parent_id: int|None=None, parentTableName: str|None=None) -> Any:
         repo = self.tables[tableName]
         obj = repo.create(obj, self.engine)
         linkName = None
-        if parent is not None:
+        if parent_id is not None:
             linkName = None
-            match (tableName, type(parent)):
-                case 'project', _: linkName - 'areaprojectlink'
-                case 'task', Task: linkName = 'tasktasklink'
-                case 'task', Project: linkName = 'projecttasklink'
+            match (tableName, parentTableName):
+                case 'project', _: linkName = 'areaprojectlink'
+                case 'task', 'project': linkName = 'projecttasklink'
+                case 'task', 'task': linkName = 'tasktasklink'
                 case 'activity', _: linkName = 'taskactivitylink'
             if linkName is not None:
                 linkrepo = self.links[linkName]
-                linkrepo.createLink(parent.id, obj.id)
+                linkrepo.createLink(parent_id, obj.id)
         return obj
 
-    def update(self, tableName: str, obj: Any):
+    def update(self, tableName: str, id: int, obj: Any):
         repo = self.tables[tableName]
-        obj = repo.update(id, obj.id, self.engine)
+        obj = repo.update(id, obj, self.engine)
         return obj
 
     def delete(self, tableName, id):
@@ -69,9 +70,9 @@ class NestedDbService(RdbAccess):
     def getAreas(self, activeOnly=True) -> list[Area]:
         repo = self.tables['area']
         def modifier(statement):
-            statement = statement.where(repo.TDb.status == Status.ACTIVE)
+            statement = statement.where(repo.TDb.status == Status.ACTIVE.value)
             return statement
-        objs = repo.getall(modifier, self.engine)
+        objs = repo.getall(self.engine)
         return objs
 
     def getProjects(self, area: Area, activeOnly=True) -> list[Project]:

@@ -25,5 +25,4 @@ class AreaUpdate(AreaBase):
   createTime: str | None|None = None
   updateTime: str | None|None = None
   description: str|None = None
-  projects: list[nested.model.nestedModel.Project]|None = None
 

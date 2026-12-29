@@ -52,6 +52,7 @@ def showConstants():
 
 @app.command('create')
 def create(tableName: str, parent_id: int|None=None, 
+           parentTableName: str|None=None,
            fieldValues: list[str]|None=None):
     if tableName not in dbService.tableNames():
         log.error(f'  Table {tableName} does not exist in the database')
@@ -61,8 +62,8 @@ def create(tableName: str, parent_id: int|None=None,
     opt_fields = inspection.requiredFieldNames()
     req_fields = inspection.optionalFieldNames()
     for fn in fields.keys():
-        req_fields.remove(fn)
-        opt_fields.remove(fn)
+        if fn in req_fields: req_fields.remove(fn)
+        if fn in opt_fields: opt_fields.remove(fn)
     valid = True
     log.info(f'  req fields: {req_fields}, optional {opt_fields}')
     if len(req_fields)>0:
@@ -75,9 +76,11 @@ def create(tableName: str, parent_id: int|None=None,
             if bmfield.annotation in (str, int, float, complex, bool):
                 ftype = bmfield.annotation
             else:
-                ftype = typing.get_args(bmfield.annoation)
+                ftype = typing.get_args(bmfield.annotation)
                 if ftype == ():
                     ftype = bmfield.annotation
+                else:
+                    ftype = ftype[0]
             value = ftype()
             fields[rfn] = value
             log.info(f'  set {rfn} as {value}, {ftype}')
@@ -92,7 +95,8 @@ def create(tableName: str, parent_id: int|None=None,
         with open(tfile.name, 'r', encoding='utf-8') as fin:
             data = json.load(fin)
             obj = table.TCreate(**data)
-    dbService.create(tableName, obj, parent_id)
+    parent = dbService
+    dbService.create(tableName, obj, parent_id, parentTableName)
 
 @app.command('update')
 def update(tableName: str, id: int, fieldValues: list[str]|None=None):
@@ -101,8 +105,7 @@ def update(tableName: str, id: int, fieldValues: list[str]|None=None):
     fields = decodeFields(fieldValues)
     table = dbService.getTable(tableName)
     obj = table.TUpdate(**fields)
-    obj.id = id
-    dbService.update(tableName, table.TUpdate(**kwargs))
+    dbService.update(tableName, id, table.TUpdate(**fields))
 
 @app.command('delete')
 def delete(tableName: str, id: int):
@@ -110,44 +113,45 @@ def delete(tableName: str, id: int):
         log.error(f'  Table {tableName} does not exist in the database')
     obj = dbService.delete(tableName, id)
 
+def printEntries(entries):
+    for i, entry in enumerate(entries):
+        print(f'  Entry [{i}]')
+        for key in entry.model_fields.keys():
+            print(f'    {key:10s}: {getattr(entry, key)}')
+
 @app.command('getAreas')
 def getAreas(activeOnly=True):
     objs = dbService.getAreas(activeOnly)
     log.info(f'getAreas returned {len(objs)} entries')
-    for obj in objs:
-        log.info(f'  {obj}')
+    printEntries(objs)
 
 @app.command('getProjects')
 def getProjects(area_id: int, activeOnly=True):
     area = dbService.get('area', area_id)
     objs = dbService.getProjects(area, activeOnly)
     log.info(f'getProjects returned {len(objs)} entries')
-    for obj in objs:
-        log.info(f'  {obj}')
+    printEntries(objs)
     
 @app.command('getTasks')
 def getTasks(project_id: int, activeOnly=True):
     project = dbService.get('project', project_id)
     objs = dbService.getTasks(project, activeOnly)
     log.info(f'getTasks returned {len(objs)} entries')
-    for obj in objs:
-        log.info(f'  {obj}')
+    printEntries(objs)
     
 @app.command('getSubTasks')
 def getSubTasks(task_id: int, activeOnly=True):
     task = dbService.get('task', task_id)
     objs = dbService.getSubTasks(task, activeOnly)
     log.info(f'getSubTasks returned {len(objs)} entries')
-    for obj in objs:
-        log.info(f'  {obj}')
+    printEntries(objs)
     
 @app.command('getActivities')
 def getActivities(task_id: int, activeOnly=True):
     task = dbService.get('task', task_id)
     objs = dbService.getActivities(task, activeOnly)
     log.info(f'getActivities returned {len(objs)} entries')
-    for obj in objs:
-        log.info(f'  {obj}')
+    printEntries(objs)
     
     
 #------------------------------------------------------------------------------------
