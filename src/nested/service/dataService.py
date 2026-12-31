@@ -41,29 +41,27 @@ class NestedDbService(RdbAccess):
         self.links['tasktasklink'] = TaskTaskLinkRepository()
 
     def create(self, tableName: str, obj: Any, 
-               parent_id: int|None=None, parentTableName: str|None=None) -> Any:
-        repo = self.tables[tableName]
+               parent_id: int|None=None, linkTableName: str|None=None) -> Any:
+        repo = self.getTable(tableName)
         obj = repo.create(obj, self.engine)
-        linkName = None
         if parent_id is not None:
-            linkName = None
-            match (tableName, parentTableName):
-                case 'project', _: linkName = 'areaprojectlink'
-                case 'task', 'project': linkName = 'projecttasklink'
-                case 'task', 'task': linkName = 'tasktasklink'
-                case 'activity', _: linkName = 'taskactivitylink'
-            if linkName is not None:
-                linkrepo = self.links[linkName]
-                linkrepo.createLink(parent_id, obj.id)
+            if linkTableName is not None:
+                linkrepo = self.links[linkTableName]
+                linkrepo.createLink(parent_id, obj.id, self.engine)
         return obj
 
     def update(self, tableName: str, id: int, obj: Any):
-        repo = self.tables[tableName]
+        repo = self.getTable(tableName)
         obj = repo.update(id, obj, self.engine)
         return obj
 
+    def updateLink(self, tableName: str, id1: int, id2: int, obj: Any):
+        repo = self.getTable(tableName)
+        obj = repo.updateLink(id1, id2, obj, self.engine)
+        return obj
+
     def delete(self, tableName, id):
-        repo = self.tables[tableName]
+        repo = self.getTable(tableName)
         repo.delete(id, self.engine)
         return
 
@@ -77,48 +75,48 @@ class NestedDbService(RdbAccess):
 
     def getProjects(self, area: Area, activeOnly=True) -> list[Project]:
         linkrepo = self.links['areaprojectlink']
-        links = linkrepo.getLinks(area.id)
+        links = linkrepo.getLinks(area.id, self.engine)
         repo = self.tables['project']
-        obj = []
+        objs = []
         for link in links:
             def modifier(statement):
                 statement = statement.where(repo.TDb.id == link.project_id)
                 return statement
-            objs += repo.getall(modifier, self.engine)
+            objs += repo.getall(self.engine, modifier)
         return objs
 
     def getTasks(self, project: Project, activeOnly=True) -> list[Task]:
         linkrepo = self.links['projecttasklink']
-        links = linkrepo.getLinks(project.id)
+        links = linkrepo.getLinks(project.id, self.engine)
         repo = self.tables['task']
-        obj = []
+        objs = []
         for link in links:
             def modifier(statement):
                 statement = statement.where(repo.TDb.id == link.task_id)
                 return statement
-            objs += repo.getall(modifier, self.engine)
+            objs += repo.getall(self.engine, modifier)
         return objs
 
     def getSubTasks(self, task: Task, activeOnly=True) -> list[Task]:
         linkrepo = self.links['tasktasklink']
-        links = linkrepo.getLinks(task.id)
+        links = linkrepo.getLinks(task.id, self.engine)
         repo = self.tables['task']
-        obj = []
+        objs = []
         for link in links:
             def modifier(statement):
                 statement = statement.where(repo.TDb.id == link.child_task_id)
                 return statement
-            objs += repo.getall(modifier, self.engine)
+            objs += repo.getall(self.engine, modifier)
         return objs
 
     def getActivities(self, task: Task, activeOnly=True) -> list[Activity]:
         linkrepo = self.links['taskactivitylink']
-        links = linkrepo.getLinks(task.id)
+        links = linkrepo.getLinks(task.id, self.engine)
         repo = self.tables['activity']
-        obj = []
+        objs = []
         for link in links:
             def modifier(statement):
                 statement = statement.where(repo.TDb.id == link.activity_id)
                 return statement
-            objs += repo.getall(modifier, self.engine)
+            objs += repo.getall(self.engine, modifier)
         return objs

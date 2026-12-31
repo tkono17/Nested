@@ -34,6 +34,5 @@ class TaskUpdate(TaskBase):
   endTime: str | None|None = None
   createTime: str | None|None = None
   updateTime: str | None|None = None
-  activities: list[nested.model.nestedModel.Activity]|None = None
   timeSpent: str | None|None = None
 

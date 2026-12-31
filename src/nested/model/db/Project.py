@@ -33,5 +33,4 @@ class ProjectUpdate(ProjectBase):
   createTime: str | None|None = None
   updateTime: str | None|None = None
   description: str|None = None
-  tasks: list[nested.model.nestedModel.Task]|None = None
 

@@ -6,6 +6,7 @@ import typer
 import typing
 import json
 import tempfile
+import subprocess
 from dataclasses import asdict
 from sqlmodel import SQLModel
 from ..service import NestedDbService
@@ -52,7 +53,7 @@ def showConstants():
 
 @app.command('create')
 def create(tableName: str, parent_id: int|None=None, 
-           parentTableName: str|None=None,
+           linkTableName: str|None=None,
            fieldValues: list[str]|None=None):
     if tableName not in dbService.tableNames():
         log.error(f'  Table {tableName} does not exist in the database')
@@ -88,24 +89,33 @@ def create(tableName: str, parent_id: int|None=None,
     if not valid:
         log.info(f'  Create temporary file')
         tfile = open(f'create.json', mode='w', encoding='utf-8')# tempfile.TemporaryFile(mode='w', dir='.', suffix='.json')
-        json.dump(obj.model_dump(), tfile, indent=2)
+        json.dump(obj.model_dump(), tfile, indent=2, ensure_ascii=False)
         tfile.close()
         log.info(f'  created temporary file {tfile.name}')
-        os.system(f'notepad.exe {tfile.name}')
+        proc = subprocess.run(['notepad.exe', tfile.name])
         with open(tfile.name, 'r', encoding='utf-8') as fin:
             data = json.load(fin)
             obj = table.TCreate(**data)
     parent = dbService
-    dbService.create(tableName, obj, parent_id, parentTableName)
+    dbService.create(tableName, obj, parent_id, linkTableName)
 
 @app.command('update')
-def update(tableName: str, id: int, fieldValues: list[str]|None=None):
+def update(tableName: str, id1: int, id2: int, fieldValues: list[str]|None=None):
     if tableName not in dbService.tableNames():
         log.error(f'  Table {tableName} does not exist in the database')
     fields = decodeFields(fieldValues)
     table = dbService.getTable(tableName)
     obj = table.TUpdate(**fields)
-    dbService.update(tableName, id, table.TUpdate(**fields))
+    dbService.update(tableName, id, obj)
+
+@app.command('updateLink')
+def updateLink(tableName: str, id1: int, id2: int, fieldValues: list[str]|None=None):
+    if tableName not in dbService.linkTableNames():
+        log.error(f'  Table {tableName} does not exist in the database')
+    fields = decodeFields(fieldValues)
+    table = dbService.getTable(tableName)
+    obj = table.TUpdate(**fields)
+    dbService.updateLink(tableName, id1, id2, obj)
 
 @app.command('delete')
 def delete(tableName: str, id: int):
