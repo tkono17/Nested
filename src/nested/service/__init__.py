@@ -12,3 +12,4 @@ from .linkRepositories import (
     TaskTaskLinkRepository,
 )
 from .dataService import NestedDbService
+from .portal import setDbService, getDbService

@@ -19,6 +19,7 @@ dependencies = [
 
 [project.scripts]
 nested-cli = "nested.cli.nested_cli:main"
+nested-server = "nested.cli.nested_server:main"
 
 [build-system]
 requires = [ "hatchling" ]

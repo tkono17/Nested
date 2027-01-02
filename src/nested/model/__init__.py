@@ -3,16 +3,16 @@ from .nestedConstants import (
     Status,
     Domain,
 )
-from .db.Area import (
+from .db.area import (
     Area, AreaPublic, AreaCreate, AreaUpdate
 )
-from .db.Project import (
+from .db.project import (
     Project, ProjectPublic, ProjectCreate, ProjectUpdate
 )
-from .db.Task import (
+from .db.task import (
     Task, TaskPublic, TaskCreate, TaskUpdate
 )
-from .db.Activity import (
+from .db.activity import (
     Activity, ActivityPublic, ActivityCreate, ActivityUpdate
 )
 from .db.nestedLinks import (

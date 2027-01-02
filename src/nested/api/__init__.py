@@ -1,1 +1,1 @@
-from .main import app as webapp
+from .main import app
