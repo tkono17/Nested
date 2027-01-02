@@ -27,16 +27,14 @@ app.add_middleware(
     allow_headers=["*"],  # すべてのHTTPヘッダーを許可
 )
 
-dbapp = DbApp()
-dbapp.init(NestedDbService())
+dbService = NestedDbService()
 
 @app.post('/area/create')
 def area_create(data: AreaCreate) -> AreaPublic:
     tablename = 'area'
-    if dbapp.rdbService is not None:
-        dbapp.rdbService.create(tablename, data.model_dump(exclude_unset=True))
+    dbService.create(tablename, data)
 
-@app.post('/area/update/{id}')
+@app.post('/area/update/{ids}')
 def area_update(id: int, data: AreaUpdate) -> AreaPublic:
     tablename = 'area'
     return dbapp.getall(tablename, id, data.model_dump(exclude_unset=True))
